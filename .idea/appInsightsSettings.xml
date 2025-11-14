@@ -8,10 +8,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="PLACEHOLDER" />
-                  <option name="mobileSdkAppId" value="" />
-                  <option name="projectId" value="" />
-                  <option name="projectNumber" value="" />
+                  <option name="appId" value="com.example.jaldrishti" />
+                  <option name="mobileSdkAppId" value="1:590703965071:android:5e7cd37c6ef21dae1011fa" />
+                  <option name="projectId" value="jaldrishti-f704f" />
+                  <option name="projectNumber" value="590703965071" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />

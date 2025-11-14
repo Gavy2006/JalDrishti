@@ -1,5 +1,6 @@
 package com.example.jaldrishti
 
+import android.R
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -15,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.res.colorResource
 
 data class NotificationItem(
     val icon: ImageVector,
@@ -48,7 +50,7 @@ fun NotificationScreen() {
             time = "2 min ago",
             buttonText = "Mark as Done",
             buttonColor = urgentRed,
-            textColor = blue
+            textColor = colorResource(R.color.black)
         ),
         NotificationItem(
             icon = Icons.Default.Build,
@@ -60,7 +62,7 @@ fun NotificationScreen() {
             time = "1 hour ago",
             buttonText = "Schedule Maintenance",
             buttonColor = maintenanceColor,
-            textColor = blue
+            textColor = colorResource(R.color.black)
         ),
         NotificationItem(
             icon = Icons.Default.Warning,
@@ -72,7 +74,7 @@ fun NotificationScreen() {
             time = "",
             buttonText = "Mark as Cleaned",
             buttonColor = urgentRed,
-            textColor = blue
+            textColor =  colorResource(R.color.black)
         )
     )
 
@@ -108,21 +110,23 @@ fun NotificationScreen() {
                 .padding(padding)
                 .padding(16.dp)
         ) {
-            var searchText by remember { mutableStateOf("") }
+
             OutlinedTextField(
-                value = searchText,
-                onValueChange = { searchText = it },
-                placeholder = { Text("Search", color = blue.copy(alpha = 0.5f)) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = blue) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+                value = "",
+                onValueChange = {},
+                leadingIcon = {
+                    Icon(Icons.Default.Search, contentDescription = null, tint = blue  , modifier = Modifier.size(24.dp))
+                },
+                placeholder = { Text("Search", color = Color.Gray, fontSize = 16.sp) },
+                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier.fillMaxWidth().height(52.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = blue,
-                    unfocusedBorderColor = blue.copy(alpha = 0.5f),
-                    cursorColor = blue,
-                    focusedTextColor = blue,
-                    unfocusedTextColor = blue.copy(alpha = 0.7f)
-                )
+                    unfocusedBorderColor = Color(0xFFF0F2F5),
+                    focusedBorderColor = Color(0xFFF0F2F5),
+                    unfocusedContainerColor = Color(0xFFF8F9FF),
+                    focusedContainerColor = Color(0xFFF8F9FF)
+                ),
+                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -190,7 +194,7 @@ fun NotificationCardLazy(notification: NotificationItem) {
             }
             Spacer(modifier = Modifier.height(12.dp))
             Button(
-                onClick = { /* Handle button action here */ },
+                onClick = { },
                 colors = ButtonDefaults.buttonColors(containerColor = notification.buttonColor),
                 modifier = Modifier.align(Alignment.End)
             ) {

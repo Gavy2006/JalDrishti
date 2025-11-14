@@ -1,7 +1,9 @@
 package com.example.jaldrishti
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,25 +19,332 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import kotlinx.coroutines.delay
+//
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FeasibilityPage() {
-    var isLoading by remember { mutableStateOf(true) }
+fun FeasibilityPage(navController: NavController) {
+    val blue = Color(0xFF1565C0)
+    val red = Color(0xFFD32F2F)
+    val yellow = Color(0xFFFFC107)
+    val green = Color(0xFF4CAF50)
+    val lightBlue = Color(0xFFF0F8FF)
+    val white = Color.White
 
-    LaunchedEffect(Unit) {
-        delay(4000) // Increased to 4 seconds for better experience
-        isLoading = false
-    }
+    var currentStage by remember { mutableStateOf("input") }
+    var city by remember { mutableStateOf("") }
+    var state by remember { mutableStateOf("") }
 
-    Crossfade(targetState = isLoading) { loading ->
-        if (loading) {
+    // Output state for result
+    var zoneColor by remember { mutableStateOf(blue) }
+    var icon by remember { mutableStateOf(Icons.Default.Info) }
+    var summaryTitle by remember { mutableStateOf("") }
+    var summaryDesc by remember { mutableStateOf("") }
+    var zoneName by remember { mutableStateOf("") }
+
+    when (currentStage) {
+
+        // INPUT SCREEN
+        "input" -> Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text("Feasibility Check", color = white, fontWeight = FontWeight.Bold) },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = blue)
+                )
+            },
+            containerColor = lightBlue
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(horizontal = 24.dp, vertical = 32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Top
+            ) {
+                Text("Enter Your Location",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = blue
+                )
+                Spacer(Modifier.height(24.dp))
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    elevation = CardDefaults.cardElevation(10.dp),
+                    colors = CardDefaults.cardColors(containerColor = white)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp)
+                            .defaultMinSize(minHeight = 260.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        OutlinedTextField(
+                            value = city,
+                            onValueChange = { city = it },
+                            label = { Text("District/City Name") },
+                            placeholder = { Text("e.g., Pune") },
+                            leadingIcon = {
+                                Icon(Icons.Default.LocationCity, contentDescription = null, tint = blue)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                        )
+                        Spacer(Modifier.height(20.dp))
+                        OutlinedTextField(
+                            value = state,
+                            onValueChange = { state = it },
+                            label = { Text("State Name") },
+                            placeholder = { Text("e.g., Maharashtra") },
+                            leadingIcon = {
+                                Icon(Icons.Default.Place, contentDescription = null, tint = blue)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                        )
+                        Spacer(Modifier.height(24.dp))
+                        Button(
+                            onClick = {
+                                if (city.isNotBlank() && state.isNotBlank()) {
+                                    currentStage = "loading"
+                                }
+                            },
+                            //enabled = city.isNotBlank() && state.isNotBlank(),
+                            colors = ButtonDefaults.buttonColors(containerColor = blue),
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Analyze Feasibility", color = white, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(30.dp))
+                Text(
+                    " Result is based on average annual precipitation zone mapping for your input district & state.",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Gray,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(Modifier.height(40.dp))
+                Button(
+                    onClick = { navController.navigate("FeasibleResult") },
+                    colors = ButtonDefaults.buttonColors(containerColor = blue),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(54.dp)
+                ) {
+                    Icon(Icons.Default.ArrowForward, contentDescription = null, tint = white)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Proceed to Installation Details", color = white, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                }
+
+                Spacer(Modifier.height(20.dp))
+                OutlinedButton(
+                    onClick = { navController.navigate("MainPage") },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(54.dp)
+                ) {
+                    Icon(Icons.Default.Home, contentDescription = null, tint = blue)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Back to Home", color = blue, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                }
+            }
+        }
+
+        // LOADING SCREEN from your earlier code
+        "loading" -> {
+            LaunchedEffect(Unit) {
+                delay(2850)
+
+                val stateLower = state.trim().lowercase()
+                val (zColor, zIcon, sTitle, sDesc, zName) = when {
+                    stateLower in listOf("kerala", "assam", "meghalaya", "tripura", "west bengal", "coastal karnataka", "nagaland") -> {
+                        listOf(
+                            green,
+                            Icons.Default.CheckCircle,
+                            "Excellent Potential Confirmed!",
+                            "Outstanding rainfall zone. Highly suitable for rainwater harvesting and AR systems.",
+                            "High Rainfall Zone"
+                        )
+                    }
+                    stateLower in listOf("maharashtra", "gujarat", "madhya pradesh", "odisha", "haryana", "andhra pradesh", "uttar pradesh") -> {
+                        listOf(
+                            yellow,
+                            Icons.Default.Info,
+                            "Moderate Suitability Achieved",
+                            "Moderate rainfall. Feasible for harvesting with proper design.",
+                            "Moderate Rainfall Zone"
+                        )
+                    }
+                    else -> {
+                        listOf(
+                            red,
+                            Icons.Default.Close,
+                            "Limited Potential at This Location",
+                            "Low rainfall detected. Larger catchment or alternate sources advised.",
+                            "Low Rainfall Zone"
+                        )
+                    }
+                }
+                zoneColor = zColor as Color
+                icon = zIcon as ImageVector
+                summaryTitle = sTitle as String
+                summaryDesc = sDesc as String
+                zoneName = zName as String
+                currentStage = "result"
+            }
             FeasibilityLoadingScreen()
-        } else {
-            FeasibilityResultScreen()
+        }
+
+        // RESULT SCREEN
+        "result" -> Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(icon, contentDescription = null, tint = Color.White)
+                            Spacer(Modifier.width(8.dp))
+                            Text(zoneName, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = zoneColor)
+                )
+            },
+            containerColor = lightBlue
+        ) { padding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp)
+                        .align(Alignment.TopCenter),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Spacer(Modifier.height(16.dp))
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 132.dp),
+                        shape = RoundedCornerShape(22.dp),
+                        elevation = CardDefaults.cardElevation(10.dp),
+                        colors = CardDefaults.cardColors(containerColor = white)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 28.dp, horizontal = 22.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(icon, contentDescription = null, tint = zoneColor, modifier = Modifier.size(54.dp))
+                            Spacer(Modifier.height(14.dp))
+                            Text(summaryTitle, fontWeight = FontWeight.Bold, color = blue, fontSize = 20.sp, textAlign = TextAlign.Center)
+                            Spacer(Modifier.height(7.dp))
+                            Text(summaryDesc, color = Color.Gray, fontSize = 14.sp, textAlign = TextAlign.Center)
+                        }
+                    }
+                    // After the summary card, before the button column
+
+                    Spacer(Modifier.height(16.dp))
+
+// LOCATION CARD (Now full-width, bold)
+                    // Location card block
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 74.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        elevation = CardDefaults.cardElevation(9.dp),
+                        colors = CardDefaults.cardColors(containerColor = white)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .padding(vertical = 20.dp, horizontal = 24.dp)
+                                .fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.MyLocation,
+                                contentDescription = null,
+                                tint = blue,
+                                modifier = Modifier.size(34.dp)
+                            )
+                            Spacer(Modifier.width(18.dp))
+                            Text(
+                                "$city, $state",
+                                fontWeight = FontWeight.Bold,
+                                color = blue,
+                                fontSize = 18.sp,
+                                maxLines = 1,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+
+// Call ExpandableTipCard here
+
+                    Spacer(Modifier.height(25.dp))
+
+                    ExpandableTipCard(zoneName = zoneName, blue = blue, yellow = yellow)
+
+
+                    Spacer(Modifier.height(20.dp))
+
+
+
+
+                }
+                // Buttons stick to the bottom (no large gap)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 30.dp, start = 18.dp, end = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Button(
+                        onClick = { navController.navigate("FeasibleResult") },
+                        colors = ButtonDefaults.buttonColors(containerColor = blue),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp)
+                    ) {
+                        Icon(Icons.Default.ArrowForward, contentDescription = null, tint = white)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Proceed to Installation Details", color = white, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    }
+                    OutlinedButton(
+                        onClick = { navController.navigate("MainPage") },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp)
+                    ) {
+                        Icon(Icons.Default.Home, contentDescription = null, tint = blue)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Back to Home", color = blue, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    }
+                }
+            }
         }
     }
 }
@@ -46,7 +355,6 @@ fun FeasibilityLoadingScreen() {
     val blue = Color(0xFF1565C0)
     val white = Color.White
     val lightBlue = Color(0xFFF0F8FF)
-
     val checkingItems = listOf(
         CheckingItem("Historical Rainfall Data", Icons.Default.CloudQueue, "Analyzing last 10 years precipitation patterns"),
         CheckingItem("Groundwater Table Analysis", Icons.Default.WaterDrop, "Checking depth, quality and seasonal variations"),
@@ -82,7 +390,6 @@ fun FeasibilityLoadingScreen() {
         ) {
             item {
                 Spacer(modifier = Modifier.height(24.dp))
-
                 Card(
                     colors = CardDefaults.cardColors(containerColor = white),
                     shape = RoundedCornerShape(16.dp),
@@ -108,26 +415,20 @@ fun FeasibilityLoadingScreen() {
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center
                         )
-
                         Spacer(modifier = Modifier.height(24.dp))
-
                         CircularProgressIndicator(
                             color = blue,
                             strokeWidth = 6.dp,
                             modifier = Modifier.size(80.dp)
                         )
-
                         Spacer(modifier = Modifier.height(16.dp))
-
                         Text(
                             "Processing data...",
                             color = blue,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 16.sp
                         )
-
                         Spacer(modifier = Modifier.height(12.dp))
-
                         LinearProgressIndicator(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -138,9 +439,7 @@ fun FeasibilityLoadingScreen() {
                         )
                     }
                 }
-
                 Spacer(modifier = Modifier.height(24.dp))
-
                 Text(
                     "What we're analyzing:",
                     fontWeight = FontWeight.Bold,
@@ -148,18 +447,13 @@ fun FeasibilityLoadingScreen() {
                     fontSize = 18.sp,
                     modifier = Modifier.fillMaxWidth()
                 )
-
                 Spacer(modifier = Modifier.height(16.dp))
             }
-
             items(checkingItems) { item ->
                 FeasibilityCheckItemCard(item, blue)
                 Spacer(modifier = Modifier.height(12.dp))
             }
-
-            item {
-                Spacer(modifier = Modifier.height(20.dp))
-            }
+            item { Spacer(modifier = Modifier.height(20.dp)) }
         }
     }
 }
@@ -169,7 +463,6 @@ data class CheckingItem(
     val icon: ImageVector,
     val description: String
 )
-
 @Composable
 fun FeasibilityCheckItemCard(item: CheckingItem, iconColor: Color) {
     Card(
@@ -196,9 +489,7 @@ fun FeasibilityCheckItemCard(item: CheckingItem, iconColor: Color) {
                         .size(24.dp)
                 )
             }
-
             Spacer(modifier = Modifier.width(16.dp))
-
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     item.title,
@@ -216,328 +507,53 @@ fun FeasibilityCheckItemCard(item: CheckingItem, iconColor: Color) {
         }
     }
 }
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FeasibilityResultScreen() {
-    val blue = Color(0xFF1565C0)
-    val white = Color.White
-    val lightBlue = Color(0xFFF0F8FF)
-    val successGreen = Color(0xFF4CAF50)
+fun ExpandableTipCard(zoneName: String, blue: Color, yellow: Color) {
+    var expanded by remember { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Default.CheckCircle,
-                            contentDescription = "Success",
-                            tint = white,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Feasibility Confirmed!",
-                            color = white,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = successGreen)
-            )
-        },
-        containerColor = lightBlue
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 20.dp)
-        ) {
-            item {
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Success message card
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = white),
-                    shape = RoundedCornerShape(16.dp),
-                    elevation = CardDefaults.cardElevation(4.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(
-                            Icons.Default.CheckCircle,
-                            contentDescription = "Success",
-                            tint = successGreen,
-                            modifier = Modifier.size(60.dp)
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            "Excellent Potential Confirmed!",
-                            fontWeight = FontWeight.Bold,
-                            color = blue,
-                            fontSize = 20.sp,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            "Your location shows outstanding potential for rainwater harvesting and AR systems implementation.",
-                            fontWeight = FontWeight.Medium,
-                            color = Color.Gray,
-                            fontSize = 14.sp,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // Location card
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = white),
-                    shape = RoundedCornerShape(12.dp),
-                    elevation = CardDefaults.cardElevation(3.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = blue.copy(alpha = 0.1f),
-                            modifier = Modifier.size(48.dp)
-                        ) {
-                            Icon(
-                                Icons.Default.LocationOn,
-                                contentDescription = "Location",
-                                tint = blue,
-                                modifier = Modifier.padding(12.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column {
-                            Text(
-                                "Kurukshetra, Haryana",
-                                color = blue,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp
-                            )
-                            Text(
-                                "29.9556° N, 76.8195° E",
-                                color = Color.Gray,
-                                fontSize = 14.sp
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Text(
-                    "Analysis Results",
-                    fontWeight = FontWeight.Bold,
-                    color = blue,
-                    fontSize = 18.sp
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-
-            item {
-                // Analysis cards in grid
-                Column {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        FeasibilityAnalysisCard(
-                            icon = Icons.Default.CloudQueue,
-                            title = "Rainfall Analysis",
-                            value = "582mm",
-                            subtitle = "Annual Average",
-                            status = "Excellent",
-                            statusColor = successGreen,
-                            modifier = Modifier.weight(1f)
-                        )
-
-                        FeasibilityAnalysisCard(
-                            icon = Icons.Default.WaterDrop,
-                            title = "Groundwater",
-                            value = "15m",
-                            subtitle = "Depth Level",
-                            status = "Suitable",
-                            statusColor = successGreen,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        FeasibilityAnalysisCard(
-                            icon = Icons.Default.Landscape,
-                            title = "Soil Quality",
-                            value = "Sandy",
-                            subtitle = "High Permeability",
-                            status = "Ideal",
-                            statusColor = successGreen,
-                            modifier = Modifier.weight(1f)
-                        )
-
-                        FeasibilityAnalysisCard(
-                            icon = Icons.Default.Home,
-                            title = "Roof Area",
-                            value = "120m²",
-                            subtitle = "Catchment Area",
-                            status = "Good",
-                            statusColor = successGreen,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(30.dp))
-
-                // Action buttons
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Button(
-                        onClick = { /* TODO: navigate to installation details */ },
-                        colors = ButtonDefaults.buttonColors(containerColor = blue),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.ArrowForward,
-                            contentDescription = null,
-                            tint = white,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            "Proceed to Installation Details",
-                            color = white,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 16.sp
-                        )
-                    }
-
-                    OutlinedButton(
-                        onClick = { /* TODO: navigate home */ },
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Home,
-                            contentDescription = null,
-                            tint = blue,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            "Back to Home",
-                            color = blue,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 16.sp
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-            }
-        }
-    }
-}
-
-@Composable
-fun FeasibilityAnalysisCard(
-    icon: ImageVector,
-    title: String,
-    value: String,
-    subtitle: String,
-    status: String,
-    statusColor: Color,
-    modifier: Modifier = Modifier
-) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(4.dp),
-        modifier = modifier.height(140.dp)
+        modifier = Modifier
+            .wrapContentWidth()
+            .padding(horizontal = 8.dp)
+            .clickable { expanded = !expanded },
+        shape = RoundedCornerShape(14.dp),
+        elevation = CardDefaults.cardElevation(8.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF7FE))
     ) {
-        Column(
+        Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+                .padding(vertical = 14.dp, horizontal = 16.dp),
+            verticalAlignment = Alignment.Top
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = Color(0xFF1565C0).copy(alpha = 0.1f),
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Icon(
-                        icon,
-                        contentDescription = null,
-                        tint = Color(0xFF1565C0),
-                        modifier = Modifier.padding(8.dp)
-                    )
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = statusColor.copy(alpha = 0.1f)
-                ) {
-                    Text(
-                        status,
-                        color = statusColor,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 11.sp,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
-            }
-
-            Column {
+            Icon(
+                imageVector = Icons.Default.Lightbulb,
+                contentDescription = null,
+                tint = yellow,
+                modifier = Modifier.size(28.dp)
+            )
+            Spacer(Modifier.width(13.dp))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    title,
-                    color = Color(0xFF1565C0),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp
+                    when(zoneName) {
+                        "High Rainfall Zone" -> "Pro Tip: Install roof filters and clean gutters after seasonal rainfall. Simple gravity tanks work best in high rainfall regions."
+                        "Moderate Rainfall Zone" -> "Smart Advice: Use storage tanks sized for both heavy rain periods and dry spells. Check gutter outlets during first rains."
+                        else -> "Important: Use largest catchment area possible, and consider modular storage."
+                    },
+                    color = blue,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 15.sp,
+                    maxLines = if (expanded) Int.MAX_VALUE else 3,
+                    overflow = if (expanded) TextOverflow.Visible else TextOverflow.Ellipsis,
+                    modifier = Modifier.animateContentSize()
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(Modifier.height(6.dp))
                 Text(
-                    value,
-                    color = Color.Black,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp
-                )
-                Text(
-                    subtitle,
+                    "Tap tip to ${if(expanded) "collapse" else "expand"}",
                     color = Color.Gray,
-                    fontSize = 12.sp
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.W400
                 )
             }
         }
     }
 }
-

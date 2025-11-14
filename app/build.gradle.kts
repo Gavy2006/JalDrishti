@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.google.gms.google.services)
 }
 
 android {
@@ -40,8 +41,28 @@ android {
 }
 
 dependencies {
-   
+
+
+    implementation("androidx.compose.material:material-icons-extended")
+
+    implementation("androidx.navigation:navigation-compose:2.6.0")
+// or latest stable version
+    implementation("androidx.hilt:hilt-navigation-compose:1.0.0")
         implementation ("androidx.compose.material:material-icons-extended:<compose_version>")
+
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+//    implementation("com.google.android.gms:play-services-maps:19.0.0")
+//    implementation("com.google.maps.android:android-maps-utils:3.8.0")
+//
+    implementation("com.google.android.gms:play-services-maps:19.0.0")
+    implementation("com.google.maps.android:android-maps-utils:3.8.0")
+//    implementation("org.locationtech.jts:jts-core:1.18.2")
+////    implementation("com.mapbox.maps:android:10.13.0")
+//    implementation("com.mapbox.turf:turf:6.3.0")
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -51,6 +72,11 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation(libs.androidx.foundation.android)
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.play.services.maps)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

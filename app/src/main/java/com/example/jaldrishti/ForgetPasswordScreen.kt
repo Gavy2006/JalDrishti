@@ -26,9 +26,9 @@ fun ForgotPasswordScreen() {
             .padding(start = 24.dp, end = 24.dp, top = 34.dp),
         horizontalAlignment = Alignment.Start
     ) {
-        // Back
+
         TextButton(
-            onClick = { /* Back navigation */ },
+            onClick = { },
             contentPadding = PaddingValues(0.dp)
         ) {
             Text("<-  Back", color = Color.Gray, fontSize = 18.sp)
@@ -81,7 +81,7 @@ fun ForgotPasswordScreen() {
         Spacer(modifier = Modifier.height(28.dp))
 
         Button(
-            onClick = { /* Handle continue */ },
+            onClick = {  },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(46.dp),
